@@ -1,12 +1,20 @@
 /*
- * Runs before first paint so a saved dark theme never flashes light. New visitors get light.
- * Loaded as a normal blocking script in <head> on purpose (do not add defer).
+ * Runs before first paint, so the page never flashes the wrong theme.
+ * Uses the visitor's saved choice, or their device setting if they haven't made one.
  */
 (() => {
-  try {
-    if (localStorage.getItem('healy-theme') === 'dark')
-      document.documentElement.dataset.bsTheme = 'dark';
-  } catch {
-    // Storage can be blocked in private browsing; the light default is fine
+  const device = matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme() {
+    let saved;
+    try {
+      saved = localStorage.getItem('healy-theme');
+    } catch {
+      // Storage can be blocked in private browsing; follow the device
+    }
+    document.documentElement.dataset.bsTheme = saved || (device.matches ? 'dark' : 'light');
   }
+
+  applyTheme();
+  device.addEventListener('change', applyTheme);
 })();
